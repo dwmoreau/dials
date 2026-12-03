@@ -1,0 +1,1 @@
+Speed up the ``radial_profile`` spot-finding threshold by computing the 2θ bin of each pixel once per panel geometry instead of on every image.
