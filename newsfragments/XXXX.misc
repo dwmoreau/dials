@@ -1,0 +1,1 @@
+Faster refinement: fewer selections of the reflection table and of scan-varying derivatives, no repeated predictions, and outlier rejection jobs that carry only the columns they use.
