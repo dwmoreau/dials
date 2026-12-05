@@ -226,7 +226,10 @@ class CentroidOutlier:
         header.extend(["Nref", "Nout", "%out"])
         rows = []
 
-        # Now loop over the lowest level of splits and run outlier detection
+        # Now loop over the lowest level of splits and run outlier detection,
+        # passing each job only the columns the detector uses
+        for job in jobs3:
+            job["data"] = {col: job["data"][col] for col in self._cols}
         if self.nproc > 1:
             with concurrent.futures.ProcessPoolExecutor(max_workers=self.nproc) as pool:
                 outlier_detection_runs = [
