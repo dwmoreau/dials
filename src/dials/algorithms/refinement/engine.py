@@ -262,6 +262,7 @@ class Refinery:
 
         # do reflection prediction
         self._target.predict()
+        self._x_predicted = self.x.deep_copy()
 
     def update_journal(self):
         """Append latest step information to the journal attributes"""
@@ -292,6 +293,8 @@ class Refinery:
             )
         if "out_of_sample_rmsd" in self.history:
             preds = self._target.predict_for_free_reflections()
+            # derivatives are now for the free reflections
+            self._x_predicted = None
             self.history.set_last_cell(
                 "out_of_sample_rmsd", self._target.rmsds_for_reflection_table(preds)
             )
@@ -696,8 +699,9 @@ class AdaptLstbx(Refinery, normal_eqns.non_linear_ls, normal_eqns.non_linear_ls_
         # observations... See http://en.wikipedia.org/wiki/Non-linear_least_squares
         # at 'diagonal weight matrix'
 
-        # set current parameter values
-        self.prepare_for_step()
+        # set current parameter values, unless the predictions are already for them
+        if self._x_predicted is None or not (self.x == self._x_predicted).all_eq(True):
+            self.prepare_for_step()
 
         # Reset the state to construction time, i.e. no equations accumulated
         self.reset()
